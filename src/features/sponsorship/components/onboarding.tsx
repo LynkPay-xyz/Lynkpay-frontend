@@ -31,7 +31,9 @@ export function RecipientOnboarding({ wallet, asset, setup }: {
   const [phase, setPhase] = useState('');
   const [error, setError] = useState('');
   const [hash, setHash] = useState<string>();
-  const [confirmed, setConfirmed] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [confirmed, setConfirmed] = useState<'account' | 'trustline'>();
+  const kind = useRef<'account' | 'trustline'>('account');
   const lock = useRef(false);
   const started = useRef<string | undefined>(undefined);
   const currentSetup = setup.data;
@@ -43,22 +45,25 @@ export function RecipientOnboarding({ wallet, asset, setup }: {
     if (lock.current) return;
     lock.current = true;
     setError('');
-    setConfirmed('');
+    setConfirmed(undefined);
     try {
       if (started.current) {
         setPhase('Checking sponsored transaction confirmation…');
         await waitForConfirmation(started.current);
       } else {
+        kind.current = needsAccount ? 'account' : 'trustline';
         await sponsorRecipient(wallet, needsAccount ? null : classic, setPhase, (value) => {
           started.current = value;
+          setChecking(true);
           setHash(value);
         });
       }
       started.current = undefined;
+      setChecking(false);
       await queryClient.invalidateQueries({ queryKey: ['recipient-setup', wallet.address, asset] });
-      setConfirmed('Sponsored transaction confirmed on Stellar.');
+      setConfirmed(kind.current);
     } catch (failure) {
-      if (failure instanceof TransactionFailed) started.current = undefined;
+      if (failure instanceof TransactionFailed) { started.current = undefined; setChecking(false); }
       setError(failure instanceof Error ? failure.message : 'Sponsorship could not be completed.');
     } finally {
       lock.current = false;
@@ -75,10 +80,10 @@ export function RecipientOnboarding({ wallet, asset, setup }: {
     {needsTrustline && <p className="text-sm text-[var(--muted)]">This credit asset requires a trustline. Eligible wallets can request sponsorship or add the asset in Freighter.</p>}
     {phase && <Notice>{phase}</Notice>}
     {error && <Notice error>{error}</Notice>}
-    {confirmed && <Notice>{confirmed}</Notice>}
+    {confirmed && <Notice>Sponsored transaction confirmed on Stellar.{confirmed === 'account' && ' Fund the account with XLM to cover claim fees.'}</Notice>}
     {hash && <p className="text-sm">Sponsorship transaction <TransactionLink hash={hash} /></p>}
     {(needsAccount || needsTrustline) && <div className="flex flex-wrap gap-2">
-      <Button disabled={Boolean(phase)} onClick={() => void onboard()}>{started.current ? 'Check confirmation' : 'Request sponsorship'}</Button>
+      <Button disabled={Boolean(phase)} onClick={() => void onboard()}>{checking ? 'Check confirmation' : 'Request sponsorship'}</Button>
       <Button disabled={Boolean(phase) || setup.isFetching} variant="secondary" onClick={() => void setup.refetch()}>Check account setup</Button>
     </div>}
     {networkLabel === 'Testnet' && <p className="text-sm text-[var(--muted)]">Testnet wallets can use the Stellar testnet faucet to obtain fee funds.</p>}

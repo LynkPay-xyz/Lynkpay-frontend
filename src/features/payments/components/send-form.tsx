@@ -64,7 +64,7 @@ export function SendForm() {
   return <>
     <WalletPanel />
     <Card>
-      <form onSubmit={handleSubmit((values) => send(values))} className="space-y-5">
+      <form onSubmit={(event) => void handleSubmit(send)(event)} className="space-y-5">
         <fieldset disabled={Boolean(phase) || recovery} className="space-y-5">
           <label className="block space-y-2 text-sm font-semibold">Asset
             <select className={field} {...register('asset')}>

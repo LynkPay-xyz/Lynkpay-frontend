@@ -28,7 +28,7 @@ function useSecret(id: string, active: boolean) {
 
   useEffect(() => {
     function consume() {
-      const fragment = window.location.hash;
+      const fragment = window.location.hash === '#main' ? '' : window.location.hash;
       if (fragment) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       try {
         setLink({ secret: decodeSecret(fragment) });
