@@ -1,0 +1,969 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "LynkPay Backend",
+        "description": "Wallet-authorized operations for LynkPay escrow",
+        "license": {
+            "name": "Apache-2.0",
+            "identifier": "Apache-2.0"
+        },
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/api/v1/claims/{id}/commit": {
+            "post": {
+                "tags": [
+                    "crate::claims::handler"
+                ],
+                "operationId": "commit",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Hex payment ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommitRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommitResponse"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommitResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/claims/{id}/reveal": {
+            "post": {
+                "tags": [
+                    "crate::claims::reveal"
+                ],
+                "operationId": "reveal",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Hex payment ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RevealRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RevealResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/health": {
+            "get": {
+                "tags": [
+                    "crate"
+                ],
+                "operationId": "health",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payments": {
+            "post": {
+                "tags": [
+                    "crate::payments"
+                ],
+                "operationId": "create",
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "description": "Stable key for this payment",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentPreparation"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentPreparation"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/{id}": {
+            "get": {
+                "tags": [
+                    "crate::api"
+                ],
+                "operationId": "payment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Hex payment ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/{id}/restore": {
+            "post": {
+                "tags": [
+                    "crate::recovery"
+                ],
+                "operationId": "restore",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Hex payment ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecoveryRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecoveryEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/{id}/status": {
+            "get": {
+                "tags": [
+                    "crate::api"
+                ],
+                "operationId": "payment_status",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Hex payment ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ready": {
+            "get": {
+                "tags": [
+                    "crate"
+                ],
+                "operationId": "ready",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/sponsorship/accounts": {
+            "post": {
+                "tags": [
+                    "crate::sponsorship"
+                ],
+                "operationId": "accounts",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SponsorPreparation"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/sponsorship/trustlines": {
+            "post": {
+                "tags": [
+                    "crate::sponsorship"
+                ],
+                "operationId": "trustlines",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TrustlineRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SponsorPreparation"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/transactions/prepare": {
+            "post": {
+                "tags": [
+                    "crate::payments"
+                ],
+                "operationId": "prepare_transaction",
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "description": "Stable key for this payment",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentPreparation"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentPreparation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/transactions/submit": {
+            "post": {
+                "tags": [
+                    "crate::transactions"
+                ],
+                "operationId": "submit",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignedRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubmissionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SubmissionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/transactions/{hash}": {
+            "get": {
+                "tags": [
+                    "crate::api"
+                ],
+                "operationId": "transaction",
+                "parameters": [
+                    {
+                        "name": "hash",
+                        "in": "path",
+                        "description": "Hex transaction hash",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransactionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AccountRequest": {
+                "type": "object",
+                "required": [
+                    "recipient"
+                ],
+                "properties": {
+                    "recipient": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "CommitRequest": {
+                "type": "object",
+                "required": [
+                    "recipient",
+                    "commitment"
+                ],
+                "properties": {
+                    "commitment": {
+                        "type": "string"
+                    },
+                    "recipient": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "CommitResponse": {
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "hash",
+                            "envelope",
+                            "status"
+                        ],
+                        "properties": {
+                            "envelope": {
+                                "type": "string"
+                            },
+                            "hash": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "prepared"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "hash",
+                            "commitment_ledger",
+                            "minimum_reveal_ledger",
+                            "status"
+                        ],
+                        "properties": {
+                            "commitment_ledger": {
+                                "type": "integer",
+                                "format": "int32",
+                                "minimum": 0
+                            },
+                            "hash": {
+                                "type": "string"
+                            },
+                            "minimum_reveal_ledger": {
+                                "type": "integer",
+                                "format": "int32",
+                                "minimum": 0
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "confirmed"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            "ErrorBody": {
+                "type": "object",
+                "required": [
+                    "code"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Health": {
+                "type": "object",
+                "required": [
+                    "status"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PaymentPreparation": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/Preparation"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "payment_id",
+                            "transaction_hash",
+                            "status"
+                        ],
+                        "properties": {
+                            "payment_id": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "transaction_hash": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ]
+            },
+            "PaymentRequest": {
+                "type": "object",
+                "required": [
+                    "sender",
+                    "asset",
+                    "amount",
+                    "expiry",
+                    "secret_hash"
+                ],
+                "properties": {
+                    "amount": {
+                        "type": "string"
+                    },
+                    "asset": {
+                        "type": "string"
+                    },
+                    "expiry": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 0
+                    },
+                    "secret_hash": {
+                        "type": "string"
+                    },
+                    "sender": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PaymentResponse": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "sender",
+                    "asset",
+                    "amount",
+                    "expiry",
+                    "status"
+                ],
+                "properties": {
+                    "amount": {
+                        "type": "string"
+                    },
+                    "asset": {
+                        "type": "string"
+                    },
+                    "claim_transaction_hash": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "creation_transaction_hash": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "expiry": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 0
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "refund_transaction_hash": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sender": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/PaymentStatus"
+                    }
+                }
+            },
+            "PaymentStatus": {
+                "type": "string",
+                "enum": [
+                    "pending",
+                    "claimed",
+                    "refunded"
+                ]
+            },
+            "Preparation": {
+                "type": "object",
+                "required": [
+                    "payment_id",
+                    "transaction_hash",
+                    "envelope",
+                    "status"
+                ],
+                "properties": {
+                    "envelope": {
+                        "type": "string"
+                    },
+                    "payment_id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "transaction_hash": {
+                        "type": "string"
+                    }
+                }
+            },
+            "RecoveryEnvelope": {
+                "type": "object",
+                "required": [
+                    "hash",
+                    "envelope"
+                ],
+                "properties": {
+                    "envelope": {
+                        "type": "string"
+                    },
+                    "hash": {
+                        "type": "string"
+                    }
+                }
+            },
+            "RecoveryRequest": {
+                "type": "object",
+                "required": [
+                    "fee_payer"
+                ],
+                "properties": {
+                    "fee_payer": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "RevealRequest": {
+                "type": "object",
+                "required": [
+                    "envelope"
+                ],
+                "properties": {
+                    "envelope": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "RevealResponse": {
+                "type": "object",
+                "required": [
+                    "hash",
+                    "status"
+                ],
+                "properties": {
+                    "hash": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                }
+            },
+            "SignedRequest": {
+                "type": "object",
+                "required": [
+                    "envelope"
+                ],
+                "properties": {
+                    "envelope": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SponsorPreparation": {
+                "type": "object",
+                "required": [
+                    "hash",
+                    "envelope",
+                    "status"
+                ],
+                "properties": {
+                    "envelope": {
+                        "type": "string"
+                    },
+                    "hash": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                }
+            },
+            "SubmissionResponse": {
+                "type": "object",
+                "required": [
+                    "hash",
+                    "status"
+                ],
+                "properties": {
+                    "hash": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                }
+            },
+            "TransactionResponse": {
+                "type": "object",
+                "required": [
+                    "hash",
+                    "status"
+                ],
+                "properties": {
+                    "hash": {
+                        "type": "string"
+                    },
+                    "ledger": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "minimum": 0
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                }
+            },
+            "TrustlineRequest": {
+                "type": "object",
+                "required": [
+                    "recipient",
+                    "asset"
+                ],
+                "properties": {
+                    "asset": {
+                        "type": "string"
+                    },
+                    "recipient": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            }
+        }
+    }
+}

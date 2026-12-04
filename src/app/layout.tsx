@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { Providers } from '@/components/layout/providers';
 import { Header } from '@/components/layout/header';
 
 export const metadata: Metadata = {
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><Header />{children}</body></html>;
+  return <html lang="en"><body><Providers><Header />{children}</Providers></body></html>;
 }
