@@ -48,20 +48,34 @@ export async function claimEligibility(id: string, recipient: string, commitment
   }
 }
 
+async function prepareEscrowCall(method: 'claim_payment' | 'refund_payment', payer: string, expires: number, args: xdr.ScVal[]) {
+  const server = await stellarRpc();
+  const account = await server.getAccount(payer);
+  const operation = new Contract(requireEscrow()).call(method, ...args);
+  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase, timebounds: { minTime: 0, maxTime: expires } })
+    .addOperation(operation).build();
+  const simulation = await server.simulateTransaction(tx, undefined, 'record');
+  if (!rpc.Api.isSimulationSuccess(simulation) || simulation.result?.auth.some((entry) => entry.credentials.type !== 'sorobanCredentialsSourceAccount')) throw new Error();
+  const prepared = rpc.assembleTransaction(tx, simulation).build();
+  return { envelope: prepared.toXDR(), hash: toHex(prepared.hash()), expires };
+}
+
 export async function prepareReveal(input: { id: string; recipient: string; secret: Uint8Array; expiry: number; closeTime: number }) {
   try {
-    const max = Math.min(input.expiry - 1, input.closeTime + 120);
-    if (max <= input.closeTime + 5) throw new Error();
-    const server = await stellarRpc();
-    const account = await server.getAccount(input.recipient);
-    const operation = new Contract(requireEscrow()).call('claim_payment', bytes(hex32(input.id)), address(input.recipient), bytes(input.secret));
-    const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase, timebounds: { minTime: 0, maxTime: max } })
-      .addOperation(operation).build();
-    const simulation = await server.simulateTransaction(tx, undefined, 'record');
-    if (!rpc.Api.isSimulationSuccess(simulation) || simulation.result?.auth.some((entry) => entry.credentials.type !== 'sorobanCredentialsSourceAccount')) throw new Error();
-    const prepared = rpc.assembleTransaction(tx, simulation).build();
-    return { envelope: prepared.toXDR(), hash: toHex(prepared.hash()), expires: max };
+    const expires = Math.min(input.expiry - 1, input.closeTime + 120);
+    if (expires <= input.closeTime + 5) throw new Error();
+    return await prepareEscrowCall('claim_payment', input.recipient, expires, [
+      bytes(hex32(input.id)), address(input.recipient), bytes(input.secret),
+    ]);
   } catch {
     throw new Error('Stellar could not prepare the reveal. Check the payment status and ensure your wallet can pay fees and receive the asset.');
+  }
+}
+
+export async function prepareRefund(id: string, payer: string, closeTime: number) {
+  try {
+    return await prepareEscrowCall('refund_payment', payer, closeTime + 120, [bytes(hex32(id))]);
+  } catch {
+    throw new Error('Stellar could not prepare the refund. Check the live payment and the wallet’s XLM fee balance.');
   }
 }

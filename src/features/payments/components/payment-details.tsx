@@ -25,7 +25,7 @@ export function PaymentDetails({ payment, closeTime }: { payment: Payment; close
   return <Card>
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div><p className="text-sm text-[var(--muted)]">{networkLabel}</p>
-      <p className="mt-1 break-all text-3xl font-bold tracking-tight">{fromUnits(payment.amount)} {asset?.label ?? 'units'}</p></div>
+      <p className="mt-1 break-all text-3xl font-bold tracking-tight">{fromUnits(payment.amount)} {asset?.label ?? 'SAC'}</p></div>
       <Status value={status} />
     </div>
     <dl>
