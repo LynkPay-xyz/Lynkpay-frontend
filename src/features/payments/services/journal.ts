@@ -28,7 +28,7 @@ export function recordPayment(wallet: string, input: JournalEntry) {
   const entry = row.parse(input);
   const existing = readJournal(wallet);
   const previous = existing.find((item) => item.id === entry.id);
-  const items = [{ ...previous, ...entry, time: previous?.time ?? entry.time }, ...existing.filter((item) => item.id !== entry.id)].slice(0, 150);
+  const items = [{ ...previous, ...entry, time: previous?.time ?? entry.time }, ...existing.filter((item) => item.id !== entry.id)].slice(0, 50);
   const storageKey = key(wallet);
   try {
     localStorage.setItem(storageKey, JSON.stringify(items));
