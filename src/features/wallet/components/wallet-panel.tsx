@@ -20,8 +20,10 @@ export function WalletPanel() {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="flex items-center gap-2 font-bold"><Wallet aria-hidden size={20} /> Stellar wallet</h2>
       {wallet ? <Button variant="secondary" onClick={disconnect}>Disconnect</Button>
-        : <Button onClick={() => void connect()} disabled={connecting}>{connecting ? 'Connecting…' : 'Connect Freighter'}</Button>}
+        : connecting ? <Button variant="secondary" onClick={disconnect}>Cancel connection</Button>
+          : <Button onClick={() => void connect()}>Connect Freighter</Button>}
     </div>
+    {connecting && <Notice>Finish connecting in your wallet window.</Notice>}
     {error && <Notice error>{error}</Notice>}
     {wallet ? <dl>
       <Detail label="Address">{explorer ? <a className="underline" href={explorer} target="_blank" rel="noreferrer">{wallet.address}</a> : wallet.address}</Detail>

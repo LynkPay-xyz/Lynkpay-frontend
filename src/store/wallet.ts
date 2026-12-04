@@ -13,19 +13,25 @@ type WalletState = {
   disconnect: () => void;
 };
 
+let connectionAttempt = 0;
+
 export const useWallet = create<WalletState>((set, get) => ({
   wallet: null,
   connecting: false,
   error: null,
   async connect() {
     if (get().connecting) return;
+    const attempt = ++connectionAttempt;
     set({ connecting: true, error: null });
     try {
-      set({ wallet: await freighter.connect() });
+      const wallet = await freighter.connect();
+      if (attempt === connectionAttempt) set({ wallet });
     } catch (error) {
-      set({ error: error instanceof Error ? error.message : 'Freighter could not connect.' });
+      if (attempt === connectionAttempt) {
+        set({ error: error instanceof Error ? error.message : 'Freighter could not connect.' });
+      }
     } finally {
-      set({ connecting: false });
+      if (attempt === connectionAttempt) set({ connecting: false });
     }
   },
   async refresh() {
@@ -40,5 +46,8 @@ export const useWallet = create<WalletState>((set, get) => ({
       if (get().wallet === wallet) set({ wallet: null, error: 'Reconnect Freighter to continue.' });
     }
   },
-  disconnect() { set({ wallet: null, error: null }); },
+  disconnect() {
+    connectionAttempt++;
+    set({ wallet: null, connecting: false, error: null });
+  },
 }));
