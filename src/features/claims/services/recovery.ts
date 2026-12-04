@@ -14,7 +14,7 @@ export function readAttempt(id: string, recipient: string, phase: Phase): ClaimA
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(index) ?? 'null');
     const result = attemptSchema.safeParse(raw);
-    if (result.success) return result.data;
+    if (result.success && result.data) return result.data;
   } catch { /* A running tab can reconcile without persistent storage. */ }
   return memory.get(index) ?? null;
 }
