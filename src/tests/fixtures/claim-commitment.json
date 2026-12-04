@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "domain": "lynkpay-claim-v1",
+  "hash": "SHA-256",
+  "encoding": "SCV_VEC XDR",
+  "arguments": {
+    "id": "1212121212121212121212121212121212121212121212121212121212121212",
+    "recipient": "GBDUOR2HI5DUOR2HI5DUOR2HI5DUOR2HI5DUOR2HI5DUOR2HI5DUPJKH",
+    "commitment": "35a169140bbe8e6d686df89438f43a640f62b27da3212a247cc4b5e8cbbbe75a"
+  },
+  "returnType": "u32",
+  "minimumAgeLedgers": 2,
+  "vector": "account-recipient"
+}
